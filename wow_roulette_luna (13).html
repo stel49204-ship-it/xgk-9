@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WOW Рулетка Подарки</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{min-height:100vh;background:linear-gradient(180deg,#1b1f3a 0%,#2b2350 55%,#3a2e63 100%);color:#f3efe2;overflow-x:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;opacity:.7;animation:tw 3s infinite}
+@keyframes tw{50%{opacity:.15}}
+#moon{position:fixed;top:28px;right:38px;width:84px;height:84px;border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#fdf6d8,#d9cba0 60%,#b8a877);
+box-shadow:0 0 45px 12px rgba(253,246,216,.28);z-index:0}
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:26px 16px 90px}
+h1{text-align:center;font-size:28px;color:#f4d98a;letter-spacing:1px;margin-bottom:6px}
+.sub{text-align:center;font-size:14px;color:#cfc6ae;margin-bottom:18px}
+.card{background:rgba(30,26,54,.72);border:1px solid rgba(244,217,138,.25);border-radius:16px;padding:20px;margin-bottom:16px;backdrop-filter:blur(4px)}
+label{display:block;font-size:14px;color:#d8cfb4;margin:10px 0 4px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(244,217,138,.35);
+background:rgba(15,13,30,.6);color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#f4d98a}
+button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid #c9a94e;
+background:#111018;color:#f4d98a;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+button:hover{background:#1d1a2c;box-shadow:0 2px 14px rgba(244,217,138,.25);transform:translateY(-1px)}
+.wheelbox{display:flex;justify-content:center;margin:14px 0}
+#wheel{width:min(420px,92vw);height:min(420px,92vw);border-radius:50%;border:7px solid #c9a94e;
+transition:transform 4.2s cubic-bezier(.12,.75,.12,1);position:relative}
+#arrow{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;
+border-bottom:24px solid #f4d98a;margin:0 auto -10px;position:relative;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+h2{font-size:18px;color:#f4d98a;margin-bottom:10px}
+.prizeline{display:flex;justify-content:space-between;align-items:center;background:rgba(248,240,214,.07);
+border-left:4px solid var(--pc,#b8a877);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:15px;gap:8px}
+.prizeline small{color:#b3ab90;font-size:12px;white-space:nowrap}
+.res{text-align:center;font-size:18px;margin-top:12px;min-height:26px;color:#f4d98a}
+.congr{position:fixed;inset:0;z-index:5;pointer-events:none}
+.conf{position:absolute;width:10px;height:10px;opacity:.95;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+#modeTick{position:fixed;left:12px;bottom:12px;z-index:6;font-size:12px;color:#8f8877;display:flex;gap:5px;align-items:center;cursor:pointer}
+#admin{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{flex:0 0 auto;padding:8px 12px;font-size:13px;margin:0;border-radius:8px;background:#111018;color:#d8cfb4}
+.tab.on{border-color:#f4d98a;color:#f4d98a}
+.secrow{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.secrow input{padding:8px 10px;font-size:14px}
+.secrow .nm{flex:1}
+.secrow .wt{width:70px}
+.secrow .del{flex:0 0 46px;width:46px;padding:8px 0;margin:0;font-size:13px;border-radius:8px}
+.codepill{display:inline-block;background:rgba(244,217,138,.12);border:1px solid rgba(244,217,138,.4);
+border-radius:8px;padding:5px 10px;margin:3px 4px 0 0;font-size:14px}
+.logline{font-size:14px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+<div id="stars"></div><div id="moon"></div>
+<div class="wrap">
+<h1>✦ WOW РУЛЕТКА ПОДАРКИ ✦</h1>
+<div class="sub">Крутка открывается после ввода промокода</div>
+
+<div class="card">
+  <h2>🎡 Крутка</h2>
+  <div id="arrow"></div>
+  <div class="wheelbox"><div id="wheel"></div></div>
+  <label>Ваше имя</label>
+  <input id="pname" placeholder="Например, Никита">
+  <label>Промокод</label>
+  <input id="pcode" placeholder="WOW или WOW-XXXX">
+  <button id="spinBtn">🎁 Крутить по промокоду</button>
+  <div class="res" id="res"></div>
+</div>
+
+<div class="card">
+  <h2>🏆 Последние призы</h2>
+  <div id="prizes"></div>
+</div>
+
+<div id="admin" class="card">
+  <h2>🔐 Кабинет создателя</h2>
+  <div class="tabs">
+    <button class="tab on" data-t="0">Промокоды</button>
+    <button class="tab" data-t="1">Сектора и шансы</button>
+    <button class="tab" data-t="2">Журнал</button>
+    <button class="tab" data-t="3">Сброс</button>
+  </div>
+  <div id="tab0">
+    <button id="genBtn">➕ Сгенерировать промокод</button>
+    <button id="gen5Btn">➕ Сгенерировать 5</button>
+    <div id="codesBox" style="margin-top:10px"></div>
+  </div>
+  <div id="tab1" style="display:none">
+    <div style="font-size:13px;color:#b3ab90;margin-bottom:8px">Вес 10 = равные шансы. Больше вес — чаще выпадает. Можно добавлять и удалять сектора.</div>
+    <div id="sectorsBox"></div>
+    <button id="addSectBtn">➕ Добавить сектор</button>
+    <button id="saveSectBtn">💾 Применить и сохранить</button>
+  </div>
+  <div id="tab2" style="display:none"><div id="logBox"></div></div>
+  <div id="tab3" style="display:none">
+    <button id="resetCodes">Очистить промокоды (кроме WOW)</button>
+    <button id="resetAll">Полный сброс всего</button>
+  </div>
+</div>
+</div>
+
+<label id="modeTick"><input type="checkbox" id="adminChk" style="width:auto"> ✓ режим</label>
+<div class="congr" id="congr"></div>
+
+<script>
+const KEY='wow_roulette_v7';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{
+ codes:['WOW'],log:[],
+ sectors:[
+  {n:'Raygun',g:0,w:10},{n:'Bloom',g:0,w:10},{n:'Sakura',g:0,w:10},
+  {n:'Flora',g:0,w:10},{n:'Batwing',g:0,w:10},{n:'Harvester',g:0,w:10},
+  {n:'Butterfly',g:0,w:10}
+ ]
+};
+const PASTEL=['#e8dcbf','#f7f0c0','#f6c6d8','#c9e4f7','#c4ecd9','#d9d2f5'];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+const st=document.getElementById('stars');
+for(let i=0;i<90;i++){const d=document.createElement('div');d.className='star';
+ d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;animation-delay:${Math.random()*3}s`;st.appendChild(d);}
+
+const wheel=document.getElementById('wheel');
+let R=210;
+function buildWheel(){
+ R=wheel.clientWidth/2;
+ wheel.innerHTML='';
+ const n=S.sectors.length,seg=360/n;
+ const stops=S.sectors.map((s,i)=>{
+  const c=PASTEL[i%PASTEL.length];
+  return `${c} ${i*seg}deg ${(i+1)*seg}deg`;}).join(',');
+ wheel.style.background=`conic-gradient(${stops})`;
+ S.sectors.forEach((s,i)=>{
+  const mid=(i+0.5)*seg;
+  const lab=document.createElement('div');
+  lab.textContent=s.n;
+  lab.style.cssText=`position:absolute;left:50%;top:50%;color:#3a3054;font-weight:700;font-size:17px;text-align:center;white-space:nowrap`;
+  lab.style.transform=`rotate(${mid}deg) translate(-50%,-${R-28}px)`;
+  lab.style.transformOrigin='0 0';
+  wheel.appendChild(lab);
+ });
+}
+buildWheel();
+window.addEventListener('resize',buildWheel);
+
+const defStart=['Raygun','Bloom','Sakura','Flora'];
+function renderPrizes(){
+ const box=document.getElementById('prizes');
+ box.innerHTML='';
+ if(!S.prizesShown){
+  defStart.forEach((n,i)=>{const d=document.createElement('div');d.className='prizeline';
+   d.style.setProperty('--pc',PASTEL[i%PASTEL.length]);
+   d.innerHTML=`<span>${n}</span>`;box.appendChild(d);});
+ }else{
+  S.log.slice(0,20).forEach((l,i)=>{const d=document.createElement('div');d.className='prizeline';
+   d.style.setProperty('--pc',PASTEL[i%PASTEL.length]);
+   d.innerHTML=`<span>${l.prize}${l.name?' — '+l.name:''}</span><small>${l.time||''}</small>`;
+   box.appendChild(d);});
+ }
+}
+renderPrizes();
+
+let busy=false;
+document.getElementById('spinBtn').onclick=()=>{
+ if(busy)return;
+ const name=document.getElementById('pname').value.trim();
+ const code=document.getElementById('pcode').value.trim().toUpperCase();
+ const res=document.getElementById('res');
+ if(!name){res.textContent='⚠ Введите имя';return;}
+ const idx=S.codes.indexOf(code);
+ if(idx<0){res.textContent='⚠ Промокод не найден или уже использован';return;}
+ busy=true;res.textContent='';
+ S.codes.splice(idx,1);save();
+ const n=S.sectors.length;
+ const total=S.sectors.reduce((a,s)=>a+s.w,0);
+ let r=Math.random()*total,win=0;
+ for(let i=0;i<n;i++){r-=S.sectors[i].w;if(r<=0){win=i;break;}}
+ const seg=360/n;
+ const target=5*360+(360-(win*seg+seg/2));
+ wheel.style.transition='none';wheel.style.transform='rotate(0deg)';
+ void wheel.offsetWidth;
+ wheel.style.transition='transform 4.2s cubic-bezier(.12,.75,.12,1)';
+ wheel.style.transform=`rotate(${target}deg)`;
+ setTimeout(()=>{
+  const s=S.sectors[win];
+  const now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  res.textContent=`🎉 ${name}, вам выпал: ${s.n}`;
+  S.prizesShown=1;
+  S.log.unshift({name,prize:s.n,time:now});
+  save();renderPrizes();
+  busy=false;
+ },4300);
+};
+
+const admin=document.getElementById('admin');
+document.getElementById('adminChk').onchange=e=>{
+ if(e.target.checked){
+  const c=prompt('Код доступа:');
+  if(c==='675434'){admin.style.display='block';renderCodes();renderSectors();renderLog();}
+  else{e.target.checked=false;if(c!==null)alert('Неверный код');}
+ }else admin.style.display='none';
+};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+ for(let i=0;i<4;i++)document.getElementById('tab'+i).style.display=i==t.dataset.t?'block':'none';
+});
+function renderCodes(){
+ const b=document.getElementById('codesBox');
+ b.innerHTML=S.codes.length?'':'<div style="font-size:13px;color:#b3ab90">Кодов нет</div>';
+ S.codes.slice().reverse().forEach(c=>{const p=document.createElement('span');p.className='codepill';p.textContent=c;b.appendChild(p);});
+}
+function newCode(){let c;do{c='WOW-'+Math.floor(1000+Math.random()*9000);}while(S.codes.includes(c));S.codes.push(c);save();renderCodes();}
+document.getElementById('genBtn').onclick=newCode;
+document.getElementById('gen5Btn').onclick=()=>{for(let i=0;i<5;i++)newCode();};
+
+function renderSectors(){
+ const b=document.getElementById('sectorsBox');b.innerHTML='';
+ S.sectors.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='secrow';
+  const nm=document.createElement('input');nm.className='nm';nm.value=s.n;nm.dataset.i=i;
+  const wt=document.createElement('input');wt.className='wt';wt.type='number';wt.min='1';wt.value=s.w;wt.dataset.i=i;
+  const del=document.createElement('button');del.className='del';del.textContent='✕';del.dataset.del=i;
+  del.onclick=()=>{
+    if(S.sectors.length<=2){alert('Минимум 2 сектора');return;}
+    if(confirm('Удалить сектор «'+S.sectors[i].n+'»?')){S.sectors.splice(i,1);save();renderSectors();buildWheel();}
+  };
+  d.appendChild(nm);d.appendChild(wt);d.appendChild(del);
+  b.appendChild(d);
+ });
+}
+document.getElementById('addSectBtn').onclick=()=>{
+ S.sectors.push({n:'Новый',g:0,w:10});
+ save();renderSectors();buildWheel();
+};
+document.getElementById('saveSectBtn').onclick=()=>{
+ document.querySelectorAll('#sectorsBox .nm').forEach(el=>S.sectors[+el.dataset.i].n=el.value.trim()||'Без имени');
+ document.querySelectorAll('#sectorsBox .wt').forEach(el=>S.sectors[+el.dataset.i].w=Math.max(1,+el.value||1));
+ save();buildWheel();alert('Сохранено — колесо обновлено');
+};
+
+function renderLog(){
+ const b=document.getElementById('logBox');
+ b.innerHTML=S.log.length?'':'<div style="font-size:13px;color:#b3ab90">Пока пусто</div>';
+ S.log.forEach(l=>{const d=document.createElement('div');d.className='logline';
+  d.textContent=`${l.time} — ${l.name}: ${l.prize}`;b.appendChild(d);});
+}
+document.getElementById('resetCodes').onclick=()=>{S.codes=['WOW'];save();renderCodes();alert('Промокоды очищены');};
+document.getElementById('resetAll').onclick=()=>{
+ if(confirm('Полностью сбросить рулетку?')){localStorage.removeItem(KEY);location.reload();}
+};
+</script>
+</body>
+</html>
